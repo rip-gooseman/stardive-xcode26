@@ -34,8 +34,8 @@ Stardive is a voice agent that operates an iPhone in real time, running on the p
 
 Stardive is built from source and installed with your own developer signing. You need:
 
-- **A Mac with Xcode 27,** signed in with your Apple ID under Xcode → Settings → Accounts.
-- **An iPhone on iOS 27** with Developer Mode on (Settings → Privacy & Security → Developer Mode), connected by cable, unlocked and trusting the Mac. Open Xcode → Window → Devices and Simulators once so Xcode prepares it for development.
+- **A Mac with Xcode 26,** signed in with your Apple ID under Xcode → Settings → Accounts.
+- **An iPhone on iOS 26** with Developer Mode on (Settings → Privacy & Security → Developer Mode), connected by cable, unlocked and trusting the Mac. Open Xcode → Window → Devices and Simulators once so Xcode prepares it for development.
 - **[XcodeGen](https://github.com/yonaskolb/XcodeGen) and `iproxy`:** `brew install xcodegen libusbmuxd`. The scripts use the Python 3 that comes with Xcode, with no extra packages.
 - **API keys** for [OpenRouter](https://openrouter.ai/settings/keys) and [Soniox](https://console.soniox.com/). Their charges apply.
 
