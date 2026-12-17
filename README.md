@@ -1,4 +1,4 @@
-# Stardive
+# Stardive with Xcode 26 support
 
 <p align="center">
   <strong>Tell your iPhone what to do, and watch it happen.</strong>
