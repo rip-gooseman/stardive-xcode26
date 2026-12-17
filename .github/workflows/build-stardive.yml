@@ -22,17 +22,17 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Select Xcode 27
+      - name: Select Xcode 26
         run: |
           # List available Xcode versions
           ls -la /Applications/Xcode*.app
-          # Select Xcode 27 if available
-          if [ -d "/Applications/Xcode_27.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_27.app/Contents/Developer
-          elif [ -d "/Applications/Xcode 27.app" ]; then
-            sudo xcode-select -s "/Applications/Xcode 27.app/Contents/Developer"
+          # Select Xcode 26 (available on macos-latest runners)
+          if [ -d "/Applications/Xcode_26.6.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
+          elif [ -d "/Applications/Xcode_26.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_26.app/Contents/Developer
           else
-            echo "Xcode 27 not found, using default"
+            echo "Xcode 26 not found, using default"
           fi
           xcodebuild -version
 
