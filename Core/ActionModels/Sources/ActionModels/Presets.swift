@@ -28,53 +28,43 @@ extension ChatCompletionsActionModel {
         ))
     }
 
-    /// The OpenRouter endpoint every OpenRouter preset posts to.
-    private static let openRouter = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
+    /// The custom OpenAI-compatible endpoint (dabaifan.com/v1) for DeepSeek V4.1 Flash.
+    private static let customEndpoint = URL(string: "https://dabaifan.com/v1/chat/completions")!
 
-    /// DeepSeek V4.1 Flash (the December 14 build) through OpenRouter, the fast primary: about
-    /// 0.3 to 0.5 s to its first action, with its default reasoning (some 30 tokens a look).
-    ///
-    /// Only the providers' fast tiers are used, quickest first; all three were equally accurate.
-    /// The ordinary tiers of the same model run at a third of the speed, so a request is never
-    /// routed to them: when all three fast tiers are down the request fails and the caller's
-    /// fallback model answers.
+    /// DeepSeek V4.1 Flash (the December 14 build) through custom OpenAI-compatible endpoint.
+    /// Uses the model name "deepseek-v4.1-flash-1214" with no OpenRouter-specific provider routing.
     public static func deepSeekFlash(apiKey: String) -> ChatCompletionsActionModel {
         ChatCompletionsActionModel(Configuration(
-            endpoint: openRouter,
+            endpoint: customEndpoint,
             apiKey: apiKey,
-            model: "deepseek/deepseek-v4.1-flash-1214",
+            model: "deepseek-v4.1-flash-1214",
             name: "deepseek-v4.1-flash",
             extraBody: [
                 "max_tokens": 2000,
-                "usage": ["include": true],
-                "provider": [
-                    "order": ["modal/fast", "fireworks/ultrafast", "particle-ai/us/fast"],
-                    "allow_fallbacks": false,
-                ],
+                "stream_options": ["include_usage": true],
             ],
             timeout: 8
         ))
     }
 
-    /// openai/gpt-6.1-terra on OpenAI's priority tier through OpenRouter: accurate, about 1.1 s
-    /// to its first action. Falls back to OpenAI's ordinary tier when the priority one is down.
+    /// openai/gpt-6.1-terra on OpenAI's priority tier through custom OpenAI-compatible endpoint.
+    /// Falls back to standard tier when priority is down.
     public static func terraFast(apiKey: String) -> ChatCompletionsActionModel {
         ChatCompletionsActionModel(Configuration(
-            endpoint: openRouter,
+            endpoint: customEndpoint,
             apiKey: apiKey,
             model: "openai/gpt-6.1-terra",
             name: "gpt-6.1-terra",
             extraBody: [
                 "max_tokens": 2000,
-                "usage": ["include": true],
-                "provider": ["order": ["openai/fast", "openai"], "allow_fallbacks": false],
+                "stream_options": ["include_usage": true],
             ],
             timeout: 15
         ))
     }
 
     /// openai/gpt-6.1-terra on GMI Cloud: accurate, but takes about 3 to 5 seconds. Used only
-    /// when there is no OpenRouter key.
+    /// when there is no custom endpoint key.
     public static func terra(apiKey: String) -> ChatCompletionsActionModel {
         ChatCompletionsActionModel(Configuration(
             endpoint: URL(string: "https://api.gmi-serving.com/v1/chat/completions")!,

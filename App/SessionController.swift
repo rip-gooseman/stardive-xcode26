@@ -42,6 +42,7 @@ final class SessionController: ObservableObject {
     private var speechTask: Task<Void, Never>?
     private var speechName = "off"
     private let island = IslandController()
+    private let speechSynthesizer = AVSpeechSynthesizer()
     private var recognizer: (any SpeechRecognizing)?
     private var loop: AgentLoop?
     private var phone: RunnerClient?
@@ -367,6 +368,34 @@ final class SessionController: ObservableObject {
         let phase = Phase(rawValue: status.phase.rawValue) ?? .listening
         let detail = status.detail.isEmpty ? (utterances.last ?? "") : status.detail
         show(phase, status.label, heard: detail, countdown: status.countdown.map { Int($0.rounded(.up)) })
+
+        // Speak the answer when the agent says something (`.say` action -> "Answering" label)
+        if phase == .acting, status.label == "Answering", !detail.isEmpty {
+            speak(detail)
+        }
+    }
+
+    /// Speaks the given text using the system's built-in TTS (AVSpeechSynthesizer).
+    /// Uses the best available Enhanced/Premium voice for the current locale.
+    private func speak(_ text: String) {
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.volume = 1.0
+
+        // Prefer an Enhanced or Premium voice for the current language
+        let currentLanguage = AVSpeechSynthesisVoice.currentLanguageCode()
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        let preferredVoices = voices.filter { voice in
+            voice.language.starts(with: currentLanguage.prefix(2)) &&
+            (voice.quality == .enhanced || voice.quality == .premium)
+        }
+        if let voice = preferredVoices.first {
+            utterance.voice = voice
+        } else if let voice = voices.first(where: { $0.language.starts(with: currentLanguage.prefix(2)) }) {
+            utterance.voice = voice
+        }
+
+        speechSynthesizer.speak(utterance)
     }
 
     private func show(_ phase: Phase, _ label: String, heard: String, countdown: Int? = nil) {
